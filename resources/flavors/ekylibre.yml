@@ -1,0 +1,38 @@
+---
+# What Ekylibre 5.0 loads in its `lexicon` schema (config/lexicon.yml of
+# Ekylibre: `local` + `members`). Tracked: the serving side keeps this bundle
+# made of the packages in service. Ekylibre reads it with an API key carrying
+# the scope `bundle:ekylibre` (LEXICON_API_KEY); without key it reads the open
+# packages of https://lexicon-packages.osfarm.org. The big geographic
+# datasets (cadastre, hydrography, weather, postal codes…) are not in it:
+# Ekylibre asks /records/<table>.json for them.
+name: ekylibre
+tracked: true
+only:
+  - administrative_areas
+  - agricultural_pictures
+  - agroedi
+  - budgets
+  - chart_of_accounts
+  - enterprise_classifications
+  - eu_market_prices
+  - fertilizers
+  - intervention_models
+  - legal_positions
+  - phenological_stages
+  - phytosanitary
+  - phytosanitary_prices
+  - prices
+  - production_documentations
+  - productions
+  - protected_water_zones
+  - seed_varieties
+  - seeds
+  - soil
+  - taxonomy
+  - technical_workflow_sequences
+  - technical_workflows
+  - units
+  - user_roles
+  - variants
+  - vine_varieties
