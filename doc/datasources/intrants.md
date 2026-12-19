@@ -42,8 +42,8 @@ Le lundi après-midi, après la publication de la DGEC :
 
 ```sh
 ./lexicon ship fuel_prices fertilizers seeds phytosanitary_prices
-./lexicon ship prices
 ./lexicon ship phytosanitary        # E-Phy et les dérogations de 120 jours (doc/datasources/phytosanitary.md)
+./lexicon ship prices               # après phytosanitary, vers lequel il a une clé étrangère
 ./lexicon ship bsv                  # bulletins de santé du végétal de la semaine (doc/datasources/bsv.md)
 ```
 
@@ -56,6 +56,9 @@ puis, une fois vérifié en local :
 
 `phytosanitary` est là pour ses dérogations : une autorisation de 120 jours peut commencer et finir entre deux
 constructions mensuelles. Un lundi sans décision nouvelle ni changement d'E-Phy ne pose pas de version.
+
+`prices` passe en dernier : il lit les quatre jeux de prix, et il a une clé étrangère vers `phytosanitary`. Construit
+avant une nouvelle version de `phytosanitary`, il serait aussitôt signalé périmé (`stale`) et il faudrait le refaire.
 
 `bsv` n'est pas un intrant, mais il suit le même rythme. Il parcourt les sites des 13 DRAAF (une requête par
 seconde), fait lire les nouveaux bulletins par Haiku 5.5 en lot (environ 0,004 $ par bulletin, une centaine par

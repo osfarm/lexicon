@@ -60,11 +60,12 @@ autres, surtout des produits phytosanitaires, gardent un prix de 2016 à 2021, f
 
 ## Chaque semaine
 
-`prices` se reconstruit après les jeux qu'il lit :
+`prices` se reconstruit après les jeux qu'il lit, et après `phytosanitary`, vers lequel il a une clé étrangère :
 
 ```sh
 ./lexicon run fuel_prices fertilizers seeds phytosanitary_prices prices
 ./lexicon check prices && ./lexicon package prices && ./lexicon publish prices
 ```
 
-Il est signalé périmé par le serveur tant qu'il n'a pas été reconstruit contre les dernières versions de ces jeux.
+Il est signalé périmé par le serveur tant qu'il n'a pas été reconstruit contre les dernières versions de ces jeux et
+de `phytosanitary`.
