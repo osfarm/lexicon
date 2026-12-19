@@ -5,8 +5,9 @@ require 'csv'
 module Datasources
   class Bsv
     # Measures Haiku against Opus on the bulletins both read. Lines are paired by crop and pest (lower case, without
-    # accents nor punctuation); for each bulletin: lines of Opus, those Haiku found too, and among them those of the
-    # same level. Opus measures, it never replaces: the lines published are those of Haiku.
+    # accents nor punctuation; two crops are also the same when `data/bsv/cultures.csv` gives them the same
+    # productions: « fraise » and « fraisier »); for each bulletin: lines of Opus, those Haiku found too, and among
+    # them those of the same level. Opus measures, it never replaces: the lines published are those of Haiku.
     class Control
       COLUMNS = %w[checked_on bulletin_id opus_lines found compared same_level].freeze
       # Below these shares, the collect warns
@@ -15,12 +16,13 @@ module Datasources
 
       # @param [Hash] haiku answer
       # @param [Hash] opus answer
+      # @param [Crops] crops
       # @return [Hash{String => Integer}] opus_lines, found, compared (both gave a level), same_level
-      def self.compare(haiku, opus)
-        mine = lines(haiku)
-        theirs = lines(opus)
+      def self.compare(haiku, opus, crops: Crops.new)
+        mine = lines(haiku, crops)
+        theirs = lines(opus, crops)
         pairs = theirs.filter_map do |line|
-          match = mine.find { |other| same?(line[:crop], other[:crop]) && same?(line[:pest], other[:pest]) }
+          match = mine.find { |other| same_crop?(line, other) && same?(line[:pest], other[:pest]) }
           [line[:level], mine.delete(match)[:level]] if match
         end
         compared = pairs.reject { |levels| levels.include?('non_precise') }
@@ -28,11 +30,18 @@ module Datasources
           'same_level' => compared.count { |theirs_level, mine_level| theirs_level == mine_level } }
       end
 
-      # @return [Array<Hash>] the words of the crop and of the pest of each line, and its level
-      def self.lines(answer)
+      # @return [Array<Hash>] the words of the crop and of the pest of each line, the productions of its crop (nil
+      #   when unknown) and its level
+      def self.lines(answer, crops)
         Array(answer['lignes']).map do |line|
-          { crop: words(line['culture']), pest: words(line['bioagresseur']), level: line['niveau'] }
+          { crop: words(line['culture']), productions: crops.productions(line['culture']),
+            pest: words(line['bioagresseur']), level: line['niveau'] }
         end
+      end
+
+      # The same crop by its words, or by the productions both names stand for
+      def self.same_crop?(one, other)
+        same?(one[:crop], other[:crop]) || (!one[:productions].nil? && one[:productions] == other[:productions])
       end
 
       # Two names are the same when the words of one hold those of the other: « black rot » and « black rot
@@ -54,11 +63,12 @@ module Datasources
       # @param [Pathname] file controls.csv
       # @param [#call] say
       def self.run(archive, shas, file, say:)
+        crops = Crops.new
         rows = shas.uniq.filter_map do |sha|
           haiku, opus = %w[haiku opus].map { |key| archive.answer(sha, key)&.dig('answer') }
           next unless haiku && opus
 
-          compare(haiku, opus).merge('checked_on' => Date.today.iso8601, 'bulletin_id' => sha)
+          compare(haiku, opus, crops: crops).merge('checked_on' => Date.today.iso8601, 'bulletin_id' => sha)
         end
         return if rows.empty?
 

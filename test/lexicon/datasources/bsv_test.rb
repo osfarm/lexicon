@@ -540,6 +540,11 @@ module Datasources
       haiku = answer([line(culture: 'Buddleia davidii', bioagresseur: 'Mouches des semis (Delia platura)')])
       opus = answer([line(culture: 'buddleia', bioagresseur: 'mouche des semis')])
       assert_equal 1, Bsv::Control.compare(haiku, opus)['found']
+
+      # Same production in data/bsv/cultures.csv, different words; different productions stay apart
+      haiku = answer([line(culture: 'fraise', bioagresseur: 'botrytis'), line(culture: 'pommier', bioagresseur: 'puceron')])
+      opus = answer([line(culture: 'Fraisier', bioagresseur: 'Botrytis'), line(culture: 'poirier', bioagresseur: 'puceron')])
+      assert_equal 1, Bsv::Control.compare(haiku, opus)['found']
     end
 
     # Rows
